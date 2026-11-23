@@ -8,7 +8,7 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
 });
 
 Broadcast::channel('online-users', function (User $user) {
-    if ($user && config('app.env') === 'local') {
+    if ($user && config('app.env') === 'production') {
         return [
             'id' => $user->id,
             'full_name' => $user->full_name,
