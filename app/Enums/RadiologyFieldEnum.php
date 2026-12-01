@@ -1,5 +1,7 @@
 <?php
 
+namespace App\Enums;
+
 use App\Traits\EnumTraits;
 
 enum RadiologyFieldEnum: int
@@ -18,6 +20,16 @@ enum RadiologyFieldEnum: int
             self::IMPRESSIONS => 'Impressions',
             self::LEFT_BREAST => 'Left Breast',
             self::RIGHT_BREAST => 'Right Breast',
+        };
+    }
+
+    public function fieldType(): string
+    {
+        return match ($this) {
+            self::FINDINGS => 'text',
+            self::IMPRESSIONS => 'text',
+            self::LEFT_BREAST => 'text',
+            self::RIGHT_BREAST => 'text',
         };
     }
 }

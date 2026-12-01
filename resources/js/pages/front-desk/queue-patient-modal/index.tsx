@@ -89,7 +89,9 @@ const QueuePatient = ({ updateList }: { updateList: () => Promise<void> }) => {
             consult_reason: '',
             other_test_ids: [],
 
-            radiology_test_ids: [],
+            radiology_id: '',
+            radiology_package_id: 1, // 1 - Custom
+            other_radiology_test_ids: [],
             created_at: '',
         });
 

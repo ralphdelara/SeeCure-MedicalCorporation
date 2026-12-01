@@ -70,6 +70,9 @@ export default function NavSidebar({ toggleSidebar }: NavSidebarProps) {
             laboratoryPendingTodayCount: number;
             laboratoryPendingCount: number;
             laboratoryCompletedCount: number;
+            radiologyCount: number;
+            radiologyPendingCount: number;
+            radiologyCompletedCount: number;
             inventoryCount: number;
             inventoryHiddenCount: number;
             pharmacyCount: number;
@@ -258,7 +261,7 @@ export default function NavSidebar({ toggleSidebar }: NavSidebarProps) {
             name: 'Radiology',
             icon: IconScan,
             active: url.includes(radiology().url),
-            count: 0,
+            count: navCounts.radiologyCount,
             childNav: [
                 {
                     url: radiology('pending-today'),
@@ -270,13 +273,13 @@ export default function NavSidebar({ toggleSidebar }: NavSidebarProps) {
                     url: radiology(),
                     name: 'Pending',
                     active: url === radiology().url,
-                    count: 0,
+                    count: navCounts.radiologyPendingCount,
                 },
                 {
                     url: radiology('completed'),
                     name: 'Completed',
                     active: url === radiology('completed').url,
-                    count: 0,
+                    count: navCounts.radiologyCompletedCount,
                 },
             ],
         },

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\BillingTypeEnum;
 use App\Enums\DiscountTypeEnum;
 use App\Enums\LaboratoryPackageEnum;
+use App\Enums\RadiologyPackageEnum;
 use App\Enums\VisitStatusEnum;
 use App\Events\BillingViewed;
 use App\Models\Billing;
@@ -13,6 +14,7 @@ use App\Models\BillingDetail;
 use App\Models\BillingSupplies;
 use App\Models\Laboratory;
 use App\Models\Patient;
+use App\Models\Radiology;
 use App\Models\Visit;
 use Arr;
 use Carbon\Carbon;
@@ -149,7 +151,11 @@ class BillingService
 
         // create billing for radiology
         if (! empty($radiologyId)) {
-
+            $radioCosts = $this->storeRadioBilling($billing->id, $radiologyId);
+            $totalPrice += $radioCosts['totalPrice'];
+            $totalDiscount += $radioCosts['totalDiscount'];
+            $totalQuantity += $radioCosts['totalQuantity'];
+            $totalNettPrice += $radioCosts['totalNettPrice'];
         }
 
         $billing->update([
@@ -278,6 +284,131 @@ class BillingService
             $labDetails[] = [
                 'billing_id'       => $billingId,
                 'billing_type_id'  => BillingTypeEnum::LABORATORY,
+                'name'             => $data->test->name ?? 'N/A',
+                'cost_price'       => (float) $data->test->price,
+                'total_price'      => (float) $data->test->price,
+                'discount_percent' => $discountPercent,
+                'discount'         => $discount,
+                'discount_type_id' => $discountTypeId,
+                'nett_price'       => $nettPrice,
+                'created_by'       => Auth::id(),
+                'last_modified_by' => Auth::id(),
+            ];
+        }
+
+        BillingDetail::fillAndInsert($labDetails);
+
+        return [
+            'totalPrice'     => $totalPrice,
+            'totalQuantity'  => $totalQuantity,
+            'totalDiscount'  => $totalDiscount,
+            'totalNettPrice' => $totalNettPrice,
+        ];
+    }
+
+    public function storeRadioBilling(string $billingId, string $radiologyId): array
+    {
+        $labDetails = [];
+        $totalPrice = 0;
+        $totalNettPrice = 0;
+        $totalQuantity = 0;
+        $totalDiscount = 0;
+
+        $radiology = Radiology::with('testData', 'testData.test', 'testData.fields', 'packageData.tests', 'visit')->find($radiologyId);
+        $packageTestIds = [];
+
+        if (! empty($radiology->visit->patient->date_of_birth)) {
+            $isSenior = (int) $radiology->visit->patient->age_computed >= 60;
+        } else {
+            $isSenior = false;
+        }
+
+        $isPwd = $radiology->visit->patient->is_pwd;
+
+        // add lab package price
+
+        foreach ($radiology->packageData as $package) {
+            if ($package->id === RadiologyPackageEnum::CUSTOM->value) {
+                continue;
+            }
+
+            if ($isSenior || $isPwd) {
+                $discountPercent = match (true) {
+                    $isSenior => config('amounts.senior_discount_percent'),
+                    $isPwd    => config('amounts.pwd_discount_percent'),
+                };
+                $discount = (float) $package->price * ($discountPercent / 100);
+                $nettPrice = (float) $package->price - $discount;
+
+                $discountTypeId = match (true) {
+                    $isSenior => DiscountTypeEnum::SENIOR->value,
+                    $isPwd    => DiscountTypeEnum::PWD->value,
+                };
+            } else {
+                $discountPercent = null;
+                $discount = null;
+                $discountTypeId = null;
+                $nettPrice = $package->price;
+            }
+
+            $totalPrice += (float) $package->price;
+            $totalNettPrice += (float) $nettPrice;
+            $totalDiscount += $discount ?? 0;
+            $totalQuantity += 1;
+
+            $labDetails[] = [
+                'billing_id'       => $billingId,
+                'billing_type_id'  => BillingTypeEnum::RADIOLOGY,
+                'name'             => $package->name,
+                'cost_price'       => $package->price,
+                'total_price'      => $package->price,
+                'discount_percent' => $discountPercent,
+                'discount'         => $discount,
+                'discount_type_id' => $discountTypeId,
+                'nett_price'       => $nettPrice,
+                'created_by'       => Auth::id(),
+                'last_modified_by' => Auth::id(),
+            ];
+
+            foreach ($package->tests as $test) {
+                $packageTestIds[] = $test->id;
+            }
+        }
+
+        // add lab test price
+
+        foreach ($radiology->testData as $data) {
+            if (in_array($data->radiology_test_id, $packageTestIds)) {
+                continue;
+            }
+
+            if ($isSenior || $isPwd) {
+                $discountPercent = match (true) {
+                    $isSenior => config('amounts.senior_discount_percent'),
+                    $isPwd    => config('amounts.pwd_discount_percent'),
+                };
+                $discount = (float) $data->test->price * ($discountPercent / 100);
+                $nettPrice = (float) $data->test->price - $discount;
+
+                $discountTypeId = match (true) {
+                    $isSenior => DiscountTypeEnum::SENIOR->value,
+                    $isPwd    => DiscountTypeEnum::PWD->value,
+                };
+            } else {
+                $discountPercent = null;
+                $discount = null;
+                $discountTypeId = null;
+                $nettPrice = $data->test->price;
+            }
+
+            $totalPrice += (float) $data->test->price;
+            $totalNettPrice += (float) $nettPrice;
+            $totalDiscount += $discount ?? 0;
+            $totalQuantity += 1;
+
+            $labDetails[] = [
+                'billing_id'       => $billingId,
+                'billing_type_id'  => BillingTypeEnum::RADIOLOGY,
                 'name'             => $data->test->name ?? 'N/A',
                 'cost_price'       => (float) $data->test->price,
                 'total_price'      => (float) $data->test->price,

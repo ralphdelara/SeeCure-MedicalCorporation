@@ -10,6 +10,7 @@ use App\Models\Inventory;
 use App\Models\Laboratory;
 use App\Models\Patient;
 use App\Models\Pharmacy;
+use App\Models\Radiology;
 use App\Models\User;
 use App\Models\Visit;
 
@@ -58,6 +59,13 @@ class NavService
             'laboratoryPendingCount' => Laboratory::with('visit')->where('is_completed', false)
                 ->whereRelation('visit', 'visit_status_id', VisitStatusEnum::IN_LABORATORY)->count(),
             'laboratoryCompletedCount' => Laboratory::where('is_completed', true)->count(),
+        
+            'radiologyCount'            => Radiology::with('visit')->where('is_completed', true)
+                ->orWhereRelation('visit', 'visit_status_id', VisitStatusEnum::IN_RADIOLOGY)->count(),
+            'radiologyPendingCount' => Radiology::with('visit')->where('is_completed', false)
+                ->whereRelation('visit', 'visit_status_id', VisitStatusEnum::IN_RADIOLOGY)->count(),
+            'radiologyCompletedCount' => Radiology::where('is_completed', true)->count(),
+        
             'inventoryCount'           => Inventory::where('status', true)->count(),
             'inventoryHiddenCount'     => Inventory::where('status', false)->count(),
             'pharmacyCount'            => Pharmacy::count(),

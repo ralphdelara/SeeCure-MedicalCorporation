@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -46,4 +47,53 @@ class Radiology extends Model
     use CorrectTimezone, HasUuids;
 
     public $table = 'radiology';
+
+    protected function casts(): array
+    {
+        return [
+            'created_at'     => 'date:M d, Y h:i a',
+            'updated_at'     => 'date:M d, Y h:i a',
+            'date_performed' => 'date:M d, Y',
+        ];
+    }
+
+    public function visit(): BelongsTo
+    {
+        return $this->belongsTo(Visit::class, 'visit_id', 'id');
+    }
+
+    public function performedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'performed_by', 'id');
+    }
+
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+
+    public function lastModifiedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'last_modified_by', 'id');
+    }
+
+    public function packageData(): BelongsToMany
+    {
+        return $this->belongsToMany(RadiologyPackage::class, 'radiology_package_data', 'radiology_id', 'radiology_package_id');
+    }
+
+    public function testData(): HasMany
+    {
+        return $this->hasMany(RadiologyTestData::class);
+    }
+
+    public function testFieldData(): HasMany
+    {
+        return $this->hasMany(RadiologyTestFieldData::class);
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Document::class);
+    }
 }

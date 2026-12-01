@@ -1,25 +1,17 @@
-import { usePage } from '@inertiajs/react';
-import { Label } from '@/components/ui/label';
 import { Options } from '@/types/options';
-import InputError from '@/components/input-error';
-import { RadiologyFormProps } from '@/components/radiology/radiology';
+import { AddOrUpdateRadiologyFormProps } from '@/components/radiology/new-radiology';
 import FormHeader from '@/components/ui/form-header';
+import NewRadiologyForm from '@/components/radiology/new-radiology-form';
 
 interface InertiaProps {
     radiologyOptions: Options[];
 }
 
-const RadiologyForm = ({ data, setData, errors = {} }: RadiologyFormProps) => {
-    const { radiologyOptions } = usePage().props as unknown as InertiaProps;
-
-    const updateRadiologyScan = (e: React.ChangeEvent<HTMLInputElement>) => {};
-
+const RadiologyForm = ({ data, setData, errors = {} }: AddOrUpdateRadiologyFormProps) => {
     return (
         <>
             <FormHeader>Radiology Request</FormHeader>
-            <div className="row">
-                <div className="col-md-4"></div>
-            </div>
+            <NewRadiologyForm data={data} setData={setData} errors={errors} />
         </>
     );
 };

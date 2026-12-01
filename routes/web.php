@@ -15,6 +15,7 @@ use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PharmacyController;
 use App\Http\Controllers\PrintController;
 use App\Http\Controllers\PrivacyPolicyController;
+use App\Http\Controllers\RadiologyController;
 use App\Http\Controllers\SystemController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -131,7 +132,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/{id}', [PharmacyController::class, 'deletePharmacy'])->name('pharmacy.delete');
     });
 
-    Route::inertia('radiology/{radiologyId?}', 'radiology')->name('radiology');
+    Route::prefix('radiology')->group(function () {
+        Route::get('/{status?}', [RadiologyController::class, 'getRadiologyList'])->name('radiology');
+        Route::get('/package/{id}/tests', [RadiologyController::class, 'getTests'])->name('radiology.package.tests');
+        Route::post('/', [RadiologyController::class, 'addOrUpdateRadiology'])->name('radiology.add-or-update');
+        Route::prefix('/details')->group(function () {
+            Route::get('/{id}', [RadiologyController::class, 'getRadiologyDetails'])->name('radiology.details');
+            Route::get('/{id}/audit-log', [RadiologyController::class, 'getAuditLog'])->name('radiology.details.audit-log');
+            Route::patch('/', [RadiologyController::class, 'updateDetails'])->name('radiology.details.update');
+            Route::patch('/complete/{id}', [RadiologyController::class, 'completeRadiology'])->name('radiology.completed');
+        });
+        Route::delete('/{id}', [RadiologyController::class, 'deleteRadiology'])->name('radiology.delete');
+    });
+
     Route::prefix('inventory')->group(function () {
         Route::get('/search', [InventoryController::class, 'getSmallInventoryList'])->name('inventory.search');
         Route::get('/{listType?}', [InventoryController::class, 'index'])->name('inventory');

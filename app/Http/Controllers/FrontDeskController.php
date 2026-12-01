@@ -39,6 +39,7 @@ class FrontDeskController extends Controller
         $relationshipOptions = Relationship::all();
         $priorityTypeOptions = PriorityType::all();
         $laboratoryFormOptions = app(LaboratoryService::class)->getLaboratoryFormOptions();
+        $radiologyFormOptions = app(RadiologyService::class)->getRadiologyFormOptions();
         
         $compact = compact(
             'formOptions',
@@ -49,6 +50,7 @@ class FrontDeskController extends Controller
             'laboratoryTestOptions',
             'priorityTypeOptions',
             'laboratoryFormOptions',
+            'radiologyFormOptions',
         );
 
         $compact['frontDeskType'] = $type;
@@ -153,7 +155,9 @@ class FrontDeskController extends Controller
             'first_name'            => 'required_if:form_type,new|max:50',
             'doctor_id'             => 'required_if:has_consultation,1',
             'laboratory_package_id' => 'required_if:has_laboratory,1',
-            'other_test_ids'        => 'required_if:laboratory_package_id,3',
+            'other_test_ids'        => 'required_if:laboratory_package_id,3', // 3 - Custom
+            'radiology_package_id'  => 'required_if:has_radiology,1',
+            'other_radiology_test_ids' => 'required_if:radiology_package_id,1', // 1 - Custom
             'has_consultation'      => [
                 Rule::prohibitedIf(
                     fn () => (int) request('has_consultation') === 0 && (int) request('has_laboratory') === 0 && (int) request('has_radiology') === 0,
@@ -173,6 +177,9 @@ class FrontDeskController extends Controller
             'doctor_id.required_if'             => 'Please select a doctor.',
             'laboratory_package_id.required_if' => 'Please select a laboratory package.',
             'other_test_ids.required_if'        => 'Please select a laboratory test.',
+        
+            'radiology_package_id.required_if'     => 'Please select a radiology package.',
+            'other_radiology_test_ids.required_if' => 'Please select a radiology test.',
 
             'has_consultation.prohibited' => 'Please select a medical service.',
 
@@ -321,7 +328,13 @@ class FrontDeskController extends Controller
         Request $request,
         string $visitId,
     ): string {
-        return '';
+        $radiologyDetails = $request->only(
+            'radiology_id',
+            'radiology_package_id',
+            'other_radiology_test_ids',
+        );
+
+        return app(RadiologyService::class)->storeRadiology($visitId, $radiologyDetails);
     }
 
     public function deleteQueue(string $id): void

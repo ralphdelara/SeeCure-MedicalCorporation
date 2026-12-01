@@ -1,5 +1,7 @@
 <?php
 
+namespace App\Enums;
+
 use App\Traits\EnumTraits;
 
 enum RadiologyTypeEnum: int

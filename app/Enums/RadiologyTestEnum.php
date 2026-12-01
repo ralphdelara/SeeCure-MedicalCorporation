@@ -37,9 +37,6 @@ enum RadiologyTestEnum: int
     case CHEST_UTZ = 23;
     case CHEST_UTZ_WITH_MAPPING = 24;
 
-    /**
-     * Get the clean display name for each laboratory test.
-     */
     public function description(): string
     {
         return match ($this) {
@@ -130,30 +127,126 @@ enum RadiologyTestEnum: int
                 RadiologyFieldEnum::FINDINGS,
                 RadiologyFieldEnum::IMPRESSIONS,
             ],
-            self::KUB_PLUS_PROSTATE_PREVOID_POSTVOID => 1500,
-            self::UPPER_ABDOMEN => 1200,
-            self::WHOLE_ABDOMEN => 1900,
-            self::WHOLE_ABDOMEN_PLUS_PREVOID_POSTVOID => 2100,
-            self::ONE_ORGAN => 1100,
-            self::SOFT_TISSUE => 1200,
-            self::PROSTATE => 1200,
+            self::KUB_PLUS_PROSTATE_PREVOID_POSTVOID => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::UPPER_ABDOMEN => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::WHOLE_ABDOMEN => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::WHOLE_ABDOMEN_PLUS_PREVOID_POSTVOID => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::ONE_ORGAN => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::SOFT_TISSUE => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::PROSTATE => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
 
             // WOMEN'S HEALTH ULTRASOUND
-            self::AMNIOTIC_FLUID => 900,
-            self::TRANSAB_PELVIC_SINGLE => 1300,
-            self::TRANSAB_PELVIC_TWINS => 1700,
-            self::TRANSVAGINAL_UTZ => 1350,
-            self::TRANSRECTAL_UTZ => 1800,
-            self::NON_PREGNANT_PELVIC_UTZ => 1200,
+            self::AMNIOTIC_FLUID => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::TRANSAB_PELVIC_SINGLE => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::TRANSAB_PELVIC_TWINS => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::TRANSVAGINAL_UTZ => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::TRANSRECTAL_UTZ => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::NON_PREGNANT_PELVIC_UTZ => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
 
             // OTHER ULTRASOUND
-            self::BREAST_UTZ => 1500,
-            self::CRANIAL => 1600,
-            self::NECK_THYROID_OR_PAROTID => 1700,
-            self::SCROTAL_UTZ => 1500,
-            self::INGUINOSCROTAL => 1700,
-            self::CHEST_UTZ => 1500,
-            self::CHEST_UTZ_WITH_MAPPING => 2000,
+            self::BREAST_UTZ => [
+                RadiologyFieldEnum::LEFT_BREAST,
+                RadiologyFieldEnum::RIGHT_BREAST,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::CRANIAL => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::NECK_THYROID_OR_PAROTID => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::SCROTAL_UTZ => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::INGUINOSCROTAL => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::CHEST_UTZ => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+            self::CHEST_UTZ_WITH_MAPPING => [
+                RadiologyFieldEnum::FINDINGS,
+                RadiologyFieldEnum::IMPRESSIONS,
+            ],
+        };
+    }
+
+    public function type(): RadiologyTypeEnum
+    {
+        return match ($this) {
+            // ABDOMEN & GENERAL UTZ
+            self::HBT => RadiologyTypeEnum::ABDOMEN_AND_GENERAL_UTZ,
+            self::HBT_PLUS_PANCREAS => RadiologyTypeEnum::ABDOMEN_AND_GENERAL_UTZ,
+            self::KUB => RadiologyTypeEnum::ABDOMEN_AND_GENERAL_UTZ,
+            self::KUB_PLUS_PROSTATE => RadiologyTypeEnum::ABDOMEN_AND_GENERAL_UTZ,
+            self::KUB_PLUS_PROSTATE_PREVOID_POSTVOID => RadiologyTypeEnum::ABDOMEN_AND_GENERAL_UTZ,
+            self::UPPER_ABDOMEN => RadiologyTypeEnum::ABDOMEN_AND_GENERAL_UTZ,
+            self::WHOLE_ABDOMEN => RadiologyTypeEnum::ABDOMEN_AND_GENERAL_UTZ,
+            self::WHOLE_ABDOMEN_PLUS_PREVOID_POSTVOID => RadiologyTypeEnum::ABDOMEN_AND_GENERAL_UTZ,
+            self::ONE_ORGAN => RadiologyTypeEnum::ABDOMEN_AND_GENERAL_UTZ,
+            self::SOFT_TISSUE => RadiologyTypeEnum::ABDOMEN_AND_GENERAL_UTZ,
+            self::PROSTATE => RadiologyTypeEnum::ABDOMEN_AND_GENERAL_UTZ,
+
+            // WOMEN'S HEALTH ULTRASOUND
+            self::AMNIOTIC_FLUID => RadiologyTypeEnum::WOMENS_HEALTH_ULTRASOUND,
+            self::TRANSAB_PELVIC_SINGLE => RadiologyTypeEnum::WOMENS_HEALTH_ULTRASOUND,
+            self::TRANSAB_PELVIC_TWINS => RadiologyTypeEnum::WOMENS_HEALTH_ULTRASOUND,
+            self::TRANSVAGINAL_UTZ => RadiologyTypeEnum::WOMENS_HEALTH_ULTRASOUND,
+            self::TRANSRECTAL_UTZ => RadiologyTypeEnum::WOMENS_HEALTH_ULTRASOUND,
+            self::NON_PREGNANT_PELVIC_UTZ => RadiologyTypeEnum::WOMENS_HEALTH_ULTRASOUND,
+
+            // OTHER ULTRASOUND
+            self::BREAST_UTZ => RadiologyTypeEnum::OTHER_ULTRASOUND,
+            self::CRANIAL => RadiologyTypeEnum::OTHER_ULTRASOUND,
+            self::NECK_THYROID_OR_PAROTID => RadiologyTypeEnum::OTHER_ULTRASOUND,
+            self::SCROTAL_UTZ => RadiologyTypeEnum::OTHER_ULTRASOUND,
+            self::INGUINOSCROTAL => RadiologyTypeEnum::OTHER_ULTRASOUND,
+            self::CHEST_UTZ => RadiologyTypeEnum::OTHER_ULTRASOUND,
+            self::CHEST_UTZ_WITH_MAPPING => RadiologyTypeEnum::OTHER_ULTRASOUND,
         };
     }
 }

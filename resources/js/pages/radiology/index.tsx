@@ -1,0 +1,232 @@
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Breadcrumbs } from '@/components/breadcrumbs';
+import { Fragment, useState } from 'react';
+import SearchField from '@/components/search-field';
+import TableList from '@/components/table';
+import type { Pages } from '@/types/pagination';
+import type { RadiologyTableList } from '@/components/radiology/list';
+import { IconFlaskFilled, IconStethoscope, IconVolume, IconVolumeOff } from '@tabler/icons-react';
+import { Button } from '@/components/ui/button';
+import DeleteButton from '@/components/delete-button';
+import {
+    deleteRadiology,
+    getRadiologyDetails,
+} from '@/actions/App/Http/Controllers/RadiologyController';
+import { getPatientDetails } from '@/actions/App/Http/Controllers/PatientController';
+import { Label } from '@/components/ui/label';
+import { getConsultationDetails } from '@/actions/App/Http/Controllers/ConsultationController';
+import personDefault from '@/assets/images/profile/person-default.png';
+import { fetchUrl } from '@/lib/utils';
+import { callOutPatient } from '@/routes/system';
+import CallPatientButton from '@/components/call-patient-button';
+
+interface InertiaProps {
+    radiologyList: {
+        tableData: RadiologyTableList[];
+        pageData: Pages;
+    };
+}
+
+export default function RadiologyList() {
+    const header = [
+        { name: '#', width: '5%', align: 'right' },
+        { name: 'Patient • Gender', className: 'sticky-left', align: 'left' },
+        { name: 'Emergency', align: 'left' },
+        { name: 'Priority', align: 'left' },
+        { name: 'Tests', align: 'left' },
+        { name: 'Status', align: 'left' },
+        { name: 'Added By', align: 'left' },
+        { name: 'Last Modified By', align: 'left' },
+        { name: '', className: 'sticky-right', align: 'right' },
+    ];
+
+    const selectOption = {
+        options: [],
+        type: 'All Status',
+    };
+    const { radiologyList } = usePage().props as unknown as InertiaProps;
+    const { tableData, pageData } = radiologyList;
+
+    return (
+        <>
+            <Head title="Radiology List" />
+            <Breadcrumbs title="Radiology List">&nbsp;</Breadcrumbs>
+            <div className="card">
+                <div className="card-body">
+                    <div className="row w-100">
+                        <div className="col-md-12">
+                            <SearchField url={pageData.path} selectOption={selectOption} />
+                            <TableList header={header} pageData={pageData}>
+                                {tableData.map((item, index) => (
+                                    <tr key={'radiologyList-' + item.id}>
+                                        <td className="text-right">
+                                            <h5>{pageData.from + index}</h5>
+                                        </td>
+
+                                        <td className="sticky-left">
+                                            <div className="d-block">
+                                                <div className="d-flex align-items-center">
+                                                    <div style={{ width: '40px' }}>
+                                                        <img
+                                                            className="rounded-circle"
+                                                            width="40"
+                                                            height="40"
+                                                            src={personDefault}
+                                                        />
+                                                    </div>
+                                                    <div className="ms-3">
+                                                        {item.visit.patient ? (
+                                                            <>
+                                                                <h6 className="fs-4 fw-semibold mb-0">
+                                                                    <Link
+                                                                        href={getPatientDetails(
+                                                                            item.visit.patient.id,
+                                                                        )}
+                                                                        className="tooltip-container"
+                                                                        data-title="Click to View Patient Details"
+                                                                    >
+                                                                        {
+                                                                            item.visit.patient
+                                                                                .full_name
+                                                                        }
+                                                                    </Link>
+                                                                </h6>
+                                                                <span className="fw-normal">
+                                                                    {item.visit.patient.gender
+                                                                        ? item.visit.patient.gender
+                                                                              .name
+                                                                        : 'N/A'}
+                                                                </span>
+                                                            </>
+                                                        ) : (
+                                                            <h5>WALK IN</h5>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {item.visit.is_emergency && (
+                                                <span className="badge bg-success">Yes</span>
+                                            )}
+                                            {!item.visit.is_emergency && (
+                                                <span className="badge bg-danger">No</span>
+                                            )}
+                                        </td>
+                                        <td>
+                                            {item.visit.priority_types.map(
+                                                (priority, priorityIndex) => (
+                                                    <>
+                                                        {priorityIndex > 0 && <br />}
+                                                        <span
+                                                            className={
+                                                                'badge bg-info' +
+                                                                (priorityIndex > 0 ? ' mt-1' : '')
+                                                            }
+                                                        >
+                                                            {priority.name}
+                                                        </span>
+                                                    </>
+                                                ),
+                                            )}
+                                            {item.visit.priority_types.length === 0 && (
+                                                <span className="badge bg-danger">None</span>
+                                            )}
+                                        </td>
+                                        <td>
+                                            {item.test_data.map((testItem, testIndex) => (
+                                                <Fragment
+                                                    key={
+                                                        'radiologyList-' + index + '-' + testIndex
+                                                    }
+                                                >
+                                                    {(testIndex === 0 ||
+                                                        item.test_data[testIndex - 1].type.name !==
+                                                            testItem.type.name) && (
+                                                        <Fragment>
+                                                            <Label className="fw-semibold fs-4">
+                                                                {testItem.type.name}
+                                                            </Label>
+                                                        </Fragment>
+                                                    )}
+                                                    <div>
+                                                        <h6>• {testItem.test.name}</h6>
+                                                    </div>
+                                                </Fragment>
+                                            ))}
+                                        </td>
+                                        <td>
+                                            {item.is_completed ? (
+                                                <span className="badge text-bg-success">
+                                                    Completed
+                                                </span>
+                                            ) : (
+                                                <span className="badge text-bg-danger">
+                                                    Pending
+                                                </span>
+                                            )}
+                                        </td>
+                                        <td>
+                                            <div className="d-flex align-items-start">
+                                                <div>
+                                                    <h6 className="fs-4 fw-semibold">
+                                                        {item.created_by.full_name}
+                                                    </h6>
+                                                    <h6 className="fs-4 fw-normal">
+                                                        {item.created_at}
+                                                    </h6>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div className="d-flex align-items-start">
+                                                <div className="ms-3">
+                                                    <h6 className="fs-4 fw-semibold">
+                                                        {item.last_modified_by?.full_name ?? ''}
+                                                    </h6>
+                                                    <h6 className="fs-4 fw-normal">
+                                                        {item.updated_at ?? ''}
+                                                    </h6>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="sticky-right">
+                                            <CallPatientButton
+                                                totalCount={pageData.total}
+                                                patientName={item.visit.patient?.full_name}
+                                                upNext={
+                                                    tableData[index + 1]?.visit.patient
+                                                        ?.full_name ?? 'None'
+                                                }
+                                                department="Radiology"
+                                            />
+
+                                            <Link href={getRadiologyDetails(item.id)}>
+                                                <Button
+                                                    rounded={true}
+                                                    className="me-1"
+                                                    title="Radiology Details"
+                                                >
+                                                    <i>
+                                                        <IconFlaskFilled size={18} />
+                                                    </i>
+                                                </Button>
+                                            </Link>
+                                        </td>
+                                    </tr>
+                                ))}
+                                {tableData.length === 0 && (
+                                    <tr>
+                                        <td colSpan={13} className="text-danger fs-7 text-center">
+                                            No records
+                                        </td>
+                                    </tr>
+                                )}
+                            </TableList>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </>
+    );
+}
