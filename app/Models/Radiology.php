@@ -38,6 +38,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[Fillable([
     'visit_id',
+    'performed_by',
+    'date_performed',
     'is_completed',
     'created_by',
     'last_modified_by',

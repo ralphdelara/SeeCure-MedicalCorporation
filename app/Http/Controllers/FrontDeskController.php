@@ -116,11 +116,14 @@ class FrontDeskController extends Controller
                 radiologyId: $radiologyId,
             );
 
-            broadcast(new NotifyBilling(
-                'Notification',
-                'Patient has been placed in billing',
-                Visit::where('visit_status_id', VisitStatusEnum::IN_BILLING)->count(),
-            ));
+            // This prevents calling websockets on local
+            if (config('app.env') === 'production') {
+                broadcast(new NotifyBilling(
+                    'Notification',
+                    'Patient has been placed in billing',
+                    Visit::where('visit_status_id', VisitStatusEnum::IN_BILLING)->count(),
+                ));
+            }
         }
 
         // create consultation and notify the doctor
@@ -138,11 +141,14 @@ class FrontDeskController extends Controller
                 $request->has_laboratory === 0
                 && $request->has_radiology === 0
             ) {
-                broadcast(new NotifyDoctor(
-                    'Notification',
-                    'Patient has been placed in consultation',
-                    Visit::where('visit_status_id', VisitStatusEnum::IN_CONSULTATION)->count(),
-                ));
+                // This prevents calling websockets on local
+                if (config('app.env') === 'production') {
+                    broadcast(new NotifyDoctor(
+                        'Notification',
+                        'Patient has been placed in consultation',
+                        Visit::where('visit_status_id', VisitStatusEnum::IN_CONSULTATION)->count(),
+                    ));
+                }
             }
         }
     }

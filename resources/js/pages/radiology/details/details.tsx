@@ -9,7 +9,6 @@ import DetailsTestFields, { TestFieldProps } from './details-test-fields';
 import { IconFlask } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
-import DetailsRemarks from './details-remarks';
 
 interface InertiaProps {
     radiologyDetails: {
@@ -136,22 +135,6 @@ const Details = ({
                                                                 dataFields={dataFields}
                                                                 setDataFields={setDataFields}
                                                             />
-                                                            <div className="col-md-12"></div>
-                                                            {item.type_id === 2 &&
-                                                                [
-                                                                    'Urinalysis',
-                                                                    'Fecalysis',
-                                                                ].includes(test.test.name) && (
-                                                                    <DetailsRemarks
-                                                                        typeId={item.type_id}
-                                                                        testId={test.test.id}
-                                                                        fieldName={test.test.name}
-                                                                        dataFields={dataFields}
-                                                                        setDataFields={
-                                                                            setDataFields
-                                                                        }
-                                                                    />
-                                                                )}
                                                         </>
                                                     )}
                                                     {test.fields.length === 1 && (
@@ -177,15 +160,6 @@ const Details = ({
                                                 </Fragment>
                                             ))}
                                         </div>
-                                        {item.type_id !== 2 && (
-                                            <DetailsRemarks
-                                                typeId={item.type_id}
-                                                testId="0"
-                                                fieldName={item.type}
-                                                dataFields={dataFields}
-                                                setDataFields={setDataFields}
-                                            />
-                                        )}
                                     </Fragment>
                                 ))}
                             </div>

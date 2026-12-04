@@ -71,6 +71,7 @@ export default function NavSidebar({ toggleSidebar }: NavSidebarProps) {
             laboratoryPendingCount: number;
             laboratoryCompletedCount: number;
             radiologyCount: number;
+            radiologyPendingTodayCount: number;
             radiologyPendingCount: number;
             radiologyCompletedCount: number;
             inventoryCount: number;
@@ -267,7 +268,7 @@ export default function NavSidebar({ toggleSidebar }: NavSidebarProps) {
                     url: radiology('pending-today'),
                     name: 'Pending (Today)',
                     active: url === radiology('pending-today').url,
-                    count: 0,
+                    count: navCounts.radiologyPendingTodayCount,
                 },
                 {
                     url: radiology(),

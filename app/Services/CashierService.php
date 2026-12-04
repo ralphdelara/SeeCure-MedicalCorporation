@@ -215,7 +215,7 @@ class CashierService
         ]);
 
         $lab = app(VisitService::class)->getPendingData($cashier->visit->laboratory?->toArray() ?? []);
-        $radio = app(VisitService::class)->getPendingData($cashier->radiology?->toArray() ?? []);
+        $radio = app(VisitService::class)->getPendingData($cashier->visit->radiology?->toArray() ?? []);
 
         if ($lab['pending']) {
             // move to lab if has pending lab requests

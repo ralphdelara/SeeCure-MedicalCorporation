@@ -2,6 +2,7 @@ import { Input } from '@/components/ui/input';
 import { getNormalRange } from '@/lib/utils';
 import { usePage } from '@inertiajs/react';
 import { Fragment, useEffect, useState } from 'react';
+import { Editor } from '@tinymce/tinymce-react';
 
 export interface NormalRangeProps {
     normal_range_both_min: string;
@@ -69,7 +70,7 @@ const DetailsTestFields = ({
                         )}
                         {testField.field.field_type !== 'label' && (
                             <div
-                                className={isOneField ? 'col-md-12' : 'col-md-3'}
+                                className={isOneField ? 'col-md-12' : 'col-md-6'}
                                 key={'testField-' + index + '-' + testIndex + '-' + testFieldIndex}
                             >
                                 {testField.field.name !== 'Result' && (
@@ -79,24 +80,27 @@ const DetailsTestFields = ({
                                     </div>
                                 )}
 
-                                <div className="input-group mb-3">
-                                    <Input
-                                        value={dataFields[fieldId as keyof typeof dataFields] ?? ''}
-                                        onChange={(e) => changeFieldValue(e.target.value, fieldId)}
-                                        id={fieldId}
-                                        type="text"
-                                        maxLength={50}
-                                        className="form-control"
-                                    />
-                                    <div className="input-group-append">
-                                        <span
-                                            className="input-group-text"
-                                            style={{ borderRadius: '0 7px 7px 0' }}
-                                        >
-                                            {testField.field.unit ?? '-'}
-                                        </span>
-                                    </div>
-                                </div>
+
+                                <Editor
+                                    tinymceScriptSrc="/tinymce/tinymce.min.js"
+                                    licenseKey="gpl"
+                                    value={dataFields[fieldId as keyof typeof dataFields] ?? ''}
+                                    onEditorChange={(newText) => changeFieldValue(newText, fieldId)}
+                                    init={{
+                                        height: 400,
+                                        menubar: false,
+
+                                        // Point to the local static assets in your public folder
+                                        base_url: '/tinymce',
+                                        suffix: '.min',
+
+                                        // Configure local plugins and toolbars
+                                        plugins:
+                                            'advlist autolink lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime media table code help wordcount',
+                                        toolbar:
+                                            'undo redo | blocks | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | help',
+                                    }}
+                                />
                             </div>
                         )}
                     </Fragment>

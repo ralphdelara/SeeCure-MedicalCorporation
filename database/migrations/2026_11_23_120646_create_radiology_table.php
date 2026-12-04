@@ -20,6 +20,11 @@ return new class extends Migration
                 $table->dropConstrainedForeignId('patient_id');
             }
 
+            $table->foreignUuid('performed_by')->nullable()->constrained('users', 'id')
+                ->after('consultation_id');
+            $table->date('date_performed')->nullable()
+                ->after('performed_by');
+
             $table->foreignUuid('patient_id')->nullable()->constrained()->cascadeOnDelete();
         });
     }

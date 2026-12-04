@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\DepartmentEnum;
 use App\Enums\PositionEnum;
 use App\Models\Radiology;
 use App\Models\User;
@@ -40,10 +41,9 @@ class RadiologyController extends Controller
         $patientDetails = $radiologyDetails['visit']['patient'];
 
         $staffOptionsArr = User::with('professions', 'specialties')
-            ->whereHas('positions', function ($query) {
-                $query->whereIn('position_id', [
-                    PositionEnum::MEDICAL_TECHNOLOGIST,
-                    PositionEnum::MEDICAL_TECHNOLOGIST_SUPERVISOR,
+            ->whereHas('departments', function ($query) {
+                $query->whereIn('department_id', [
+                    DepartmentEnum::RADIOLOGY,
                 ]);
             })->get()->toArray();
 

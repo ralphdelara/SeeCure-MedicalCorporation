@@ -62,6 +62,12 @@ class NavService
         
             'radiologyCount'            => Radiology::with('visit')->where('is_completed', true)
                 ->orWhereRelation('visit', 'visit_status_id', VisitStatusEnum::IN_RADIOLOGY)->count(),
+            'radiologyPendingTodayCount' => Radiology::with('visit')->where('is_completed', false)
+                ->whereRelation('visit', 'visit_status_id', VisitStatusEnum::IN_RADIOLOGY)
+                ->whereMonth('created_at', now()->format('m'))
+                ->whereDay('created_at', now()->format('d'))
+                ->whereYear('created_at', now()->format('Y'))
+                ->count(),
             'radiologyPendingCount' => Radiology::with('visit')->where('is_completed', false)
                 ->whereRelation('visit', 'visit_status_id', VisitStatusEnum::IN_RADIOLOGY)->count(),
             'radiologyCompletedCount' => Radiology::where('is_completed', true)->count(),

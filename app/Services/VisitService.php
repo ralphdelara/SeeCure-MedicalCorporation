@@ -54,6 +54,10 @@ class VisitService
 
     public function notifyDepartments(Visit $visit): void
     {
+        if (config('app.env') !== 'production') {
+            return;
+        }
+
         if (
             $visit->visit_status_id
             === VisitStatusEnum::IN_BILLING

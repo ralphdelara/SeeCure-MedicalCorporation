@@ -17,7 +17,6 @@ interface InertiaProps {
                 test: {
                     id: string;
                 };
-                remarks: string;
                 radiology_package_id: string;
                 radiology_type_id: string;
                 fields: {
@@ -62,10 +61,6 @@ const RadiologyDetails = () => {
     useEffect(() => {
         let fields: any = {};
         radiologyDetails.test_data.forEach((item, index) => {
-            if (item.type_id !== 2) {
-                fields['type_' + item.type_id + '_test_0_remarks'] = '';
-            }
-
             item.tests.forEach((item2, index2) => {
                 item2.fields.forEach((item3, index3) => {
                     if (item3.field_type !== 'label') {
@@ -73,21 +68,7 @@ const RadiologyDetails = () => {
                             item3.value ?? '';
                     }
                 });
-
-                if (item.type_id === 2 && ['Urinalysis', 'Fecalysis'].includes(item2.test.name)) {
-                    fields['type_' + item.type_id + '_test_' + item2.test.id + '_remarks'] = '';
-                }
             });
-        });
-
-        radiologyDetails.remarks.forEach((item2, index2) => {
-            fields[
-                'type_' +
-                    item2.radiology_type_id +
-                    '_test_' +
-                    (item2.radiology_test_id ?? '0') +
-                    '_remarks'
-            ] = item2.remarks ?? '';
         });
 
         setDataFields(fields);
