@@ -99,7 +99,7 @@ const VisitDetailsModal = ({ visit }) => {
                         {selectedTab === 'tab-laboratory' && (
                             <VisitDetailsLaboratory laboratory={visit.laboratory ?? []} />
                         )}
-                        {selectedTab === 'tab-radiology' && <VisitDetailsRadiology visit={visit} />}
+                        {selectedTab === 'tab-radiology' && <VisitDetailsRadiology radiology={visit.radiology ?? []} />}
                     </div>
                 </Modal.Body>
                 <Modal.Footer>

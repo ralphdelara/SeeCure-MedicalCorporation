@@ -235,7 +235,29 @@ class PatientService
             'visits.laboratory.lastModifiedBy.professions',
             'visits.laboratory.lastModifiedBy.specialties',
             // radiology
-            'visits.radiology',
+            'visits.radiology.testData',
+            'visits.radiology.testData.type',
+            'visits.radiology.testData.test',
+            'visits.radiology.testData.fields' => function ($query) {
+                $query->orderBy('id');
+            },
+            'visits.radiology.testData.fields.field',
+            'visits.radiology.performedBy' => function ($query) {
+                $query->select('id', 'first_name', 'middle_name', 'last_name');
+            },
+            'visits.radiology.performedBy.professions',
+            'visits.radiology.performedBy.specialties',
+            'visits.radiology.createdBy' => function ($query) {
+                $query->select('id', 'first_name', 'middle_name', 'last_name');
+            },
+            'visits.radiology.createdBy.professions',
+            'visits.radiology.createdBy.specialties',
+            'visits.radiology.lastModifiedBy' => function ($query) {
+                $query->select('id', 'first_name', 'middle_name', 'last_name');
+            },
+            'visits.radiology.lastModifiedBy.professions',
+            'visits.radiology.lastModifiedBy.specialties',
+
             'visits.createdBy',
             'visits.createdBy.professions',
             'visits.createdBy.specialties',

@@ -7,6 +7,7 @@ use App\Models\InventoryCategory;
 use App\Models\Laboratory;
 use App\Models\PatientVitalSign;
 use App\Models\Prescription;
+use App\Models\Radiology;
 use App\Models\Relationship;
 use App\Models\SignsOrSymptom;
 use App\Models\Visit;
@@ -14,6 +15,7 @@ use App\Models\VitalSign;
 use App\Services\ConsultationService;
 use App\Services\DoctorService;
 use App\Services\LaboratoryService;
+use App\Services\PatientService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -52,64 +54,13 @@ class ConsultationController extends Controller
         $signsOrSymptoms = SignsOrSymptom::all();
         $vitalSigns = VitalSign::with('fields')->get();
         $patientDetails = $consultationDetails['visit']['patient'];
-        $patientDetails['visits'] = Visit::with([
-            // consultation
-            'consultation',
-            'consultation.soap',
-            'consultation.diagnosis',
-            'consultation.diagnosis.icd10Codes.icd10Code',
-            'consultation.prescriptions',
-            'consultation.doctor.professions',
-            'consultation.doctor.specialties',
-            'consultation.signsOrSymptoms',
-            'consultation.guardianRelationship',
-            'consultation.vitalSigns.vitalSign',
-            'consultation.vitalSigns.vitalSignField',
-            'consultation.vitalSigns.createdBy' => function ($query) {
-                $query->select('id', 'first_name', 'middle_name', 'last_name');
-            },
-            'consultation.vitalSigns.createdBy.professions',
-            'consultation.vitalSigns.createdBy.specialties',
-            'consultation.vitalSigns.lastModifiedBy' => function ($query) {
-                $query->select('id', 'first_name', 'middle_name', 'last_name');
-            },
-            'consultation.vitalSigns.lastModifiedBy.professions',
-            'consultation.vitalSigns.lastModifiedBy.specialties',
-            // laboratory
-            'laboratory.remarks',
-            'laboratory.testData',
-            'laboratory.testData.type',
-            'laboratory.testData.test',
-            'laboratory.testData.fields' => function ($query) {
-                $query->orderBy('id');
-            },
-            'laboratory.testData.fields.field',
-            'laboratory.performedBy' => function ($query) {
-                $query->select('id', 'first_name', 'middle_name', 'last_name');
-            },
-            'laboratory.performedBy.professions',
-            'laboratory.performedBy.specialties',
-            'laboratory.createdBy' => function ($query) {
-                $query->select('id', 'first_name', 'middle_name', 'last_name');
-            },
-            'laboratory.createdBy.professions',
-            'laboratory.createdBy.specialties',
-            'laboratory.lastModifiedBy' => function ($query) {
-                $query->select('id', 'first_name', 'middle_name', 'last_name');
-            },
-            'laboratory.lastModifiedBy.professions',
-            'laboratory.lastModifiedBy.specialties',
-            // radiology
-            'radiology',
-            'createdBy',
-            'createdBy.professions',
-            'createdBy.specialties',
-            'priorityTypes',
-            'status',
-        ])->where('patient_id', $patientDetails['id'])
-            ->where('id', '!=', $consultationDetails['visit']['id'])->get();
+
+        $getPatientHistory = app(PatientService::class)->getPatientDetails($consultationDetails['visit']['patient_id']);
+        $patientDetails['visits'] = $getPatientHistory['visits'];
 
         $laboratory = $consultationDetails['visit']['laboratory'];
+        $radiology = $consultationDetails['visit']['radiology'];
+
         $doctors = app(DoctorService::class)->getDoctorList();
         $relationshipOptions = Relationship::all();
         $inventoryCategories = InventoryCategory::all();
@@ -127,6 +78,7 @@ class ConsultationController extends Controller
             'inventoryCategories',
             'laboratoryFormOptions',
             'laboratory',
+            'radiology',
         ));
     }
 
@@ -234,5 +186,30 @@ class ConsultationController extends Controller
         ]);
 
         app(LaboratoryService::class)->storeLaboratory($laboratoryDetails['visit_id'], $laboratoryDetails);
+    }
+
+    public function addRadiology(Request $request): void
+    {
+        $radiologyDetails = $request->only(
+            'visit_id',
+            'radiology_id',
+            'radiology_package_id',
+            'other_radiology_test_ids',
+        );
+
+        // Prevent adding new record if has pending radiology
+        $pendingLabCount = Radiology::where('visit_id', $radiologyDetails['visit_id'])
+            ->where('is_completed', false)->count();
+
+        if ($pendingLabCount > 0) {
+            return;
+        }
+
+        // sets has_radiology to true because the visit record will now have a radiology record
+        Visit::find($radiologyDetails['visit_id'])->update([
+            'has_radiology' => true,
+        ]);
+
+        app(RadiologyService::class)->storeRadiology($radiologyDetails['visit_id'], $radiologyDetails);
     }
 }

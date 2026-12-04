@@ -1,94 +1,175 @@
-import { Head } from "@inertiajs/react";
+import { Head, usePage } from '@inertiajs/react';
 import TableList from '@/components/table';
-import { IconDownload, IconEdit, IconPlus, IconTrash } from '@tabler/icons-react';
+import { IconChecklist, IconDownload, IconEdit, IconPlus, IconTrash } from '@tabler/icons-react';
+import RadiologyModal, { ModalFormProps } from './radiology-modal';
 import { Button } from '@/components/ui/button';
+import { useState } from 'react';
+import RadiologyResultsModal from './radiology-results-modal';
+import CompleteConsultation from './complete-consultation';
+import TableCounter from '@/components/table-counter';
 
-const Radiology = ({showTab}: {showTab: boolean}) => {
+interface InertiaProps {
+    consultationDetails: {
+        id: string;
+        visit_id: string;
+        patient_id: string;
+        radiology: {
+            id: string;
+            inventory_id: string;
+            inventory_name: string;
+            quantity: string;
+            sig: string;
+            created_by: {
+                full_name: string;
+            };
+            created_at: string;
+            last_modified_by: {
+                full_name: string;
+            };
+            updated_at: string;
+        }[];
+    };
+}
+
+const Radiology = ({ showTab }: { showTab: boolean }) => {
+    const { consultationDetails, radiology } = usePage().props as unknown as InertiaProps;
+
+    const [formShow, setFormShow] = useState(false);
+    const [resultsShow, setResultsShow] = useState(false);
+    const [resultsData, setResultsData] = useState([]);
+    const [hasPendingLab, setHasPendingLab] = useState(false);
+    const defaultData = {
+        visit_id: consultationDetails.visit_id,
+        radiology_id: '',
+        radiology_package_id: '',
+        other_test_ids: [] as string[],
+    };
+
+    const [modalDetails, setModalDetails] = useState({
+        formType: 'Add',
+        formData: { ...defaultData },
+    });
+
     const header = [
         { name: '#', width: '5%', align: 'right' },
-        { name: 'Type', width: '20%', align: 'left' },
-        { name: 'Data', width: '20%', align: 'left' },
-        { name: 'Requested By', width: '20%', align: 'left' },
-        { name: 'Processed By', width: '20%', align: 'left' },
-        {
-            name: '',
-            width: '15%',
-            align: 'right',
-        },
+        { name: 'DateTime', align: 'left' },
+        { name: 'Tests', className: 'sticky-left', align: 'left' },
+        { name: 'Status', align: 'left' },
+        { name: '', align: 'center' },
     ];
 
-    const tableData = [];
+    const toggleModal = (formType: string, formData: ModalFormProps | null) => {
+        setFormShow(true);
+        setModalDetails({
+            formType: formType,
+            formData: formData ?? modalDetails.formData,
+        });
+    };
+
+    const toggleResultsModal = (testData) => {
+        setResultsShow(true);
+        setResultsData(testData);
+    };
 
     return (
         <>
             <div className={'tab-content mt-3' + (!showTab ? ' hidden' : '')}>
                 <div className="tab-pane fade show active" role="tabpanel" tabIndex={4}>
+                    <RadiologyModal
+                        formShow={formShow}
+                        setFormShow={setFormShow}
+                        formType={modalDetails.formType}
+                        formData={modalDetails.formData}
+                        hasPendingLab={hasPendingLab}
+                    />
+                    <RadiologyResultsModal
+                        resultsShow={resultsShow}
+                        setResultsShow={setResultsShow}
+                        resultsData={resultsData}
+                    />
                     <div className="card border shadow-none">
                         <div className="card-body">
                             <div className="row w-100">
-                                <div className="mt-2 text-right">
-                                    <Button size="lg">
+                                <div className="d-flex justify-content-between mt-2 mb-2">
+                                    <CompleteConsultation />
+                                    <Button
+                                        size="lg"
+                                        onClick={() => toggleModal('Add', defaultData)}
+                                    >
                                         <i>
                                             <IconPlus className="me-1" />
                                         </i>
                                         Add Radiology Request
                                     </Button>
                                 </div>
-                                <div className="col-lg-12">
-                                    <h4 className="fw-bolder">Radiology (Under maintenance)</h4>
-                                </div>
+                                <TableCounter table={radiology} tableTitle="Radiology" />
                                 <TableList header={header} hasPage={false}>
-                                    <tr>
-                                        <td className="fs-5 text-right align-top">1</td>
-                                        <td className="fs-5 align-top">Chest XRay</td>
-                                        <td className="fs-5 align-top">Pneumonia</td>
-                                        <td className="fs-5 align-top">
-                                            <b>Dr. Robert Chen, M.D.</b>
-                                            <br />
-                                            <small>Jul 30, 2020 09:30am</small>
-                                        </td>
-                                        <td className="fs-5">
-                                            <p>
-                                                <b>Robert Chen, RMT</b>
-                                                <br />
-                                                <small>Jul 30, 2020 09:30am</small>
-                                            </p>
-                                            <p>
-                                                <b>Robert Chen, RMT</b>
-                                                <br />
-                                                <small>Jul 30, 2020 09:30am</small>
-                                            </p>
-                                        </td>
-                                        <td className="text-right align-top">
-                                            <Button
-                                                rounded={true}
-                                                title="Download"
-                                                className="me-2"
-                                            >
-                                                <i>
-                                                    <IconDownload />
-                                                </i>
-                                            </Button>
-                                            <Button rounded={true} title="Edit" className="me-2">
-                                                <i>
-                                                    <IconEdit />
-                                                </i>
-                                            </Button>
-                                            <Button variant="danger" rounded={true} title="Delete">
-                                                <i>
-                                                    <IconTrash />
-                                                </i>
-                                            </Button>
-                                        </td>
-                                    </tr>
-                                    {tableData.length === 0 && (
+                                    {radiology.map((item, index) => {
+                                        if (!item.is_completed) {
+                                            setHasPendingLab(true);
+                                        }
+                                        return (
+                                            <tr key={'cons-lab-' + index}>
+                                                <td className="text-right">
+                                                    <h5>{index + 1}</h5>
+                                                </td>
+                                                <td>
+                                                    <h5>{item.created_at}</h5>
+                                                </td>
+                                                <td>
+                                                    {item.test_data.map((testData, testIndex) => (
+                                                        <h6
+                                                            key={
+                                                                'cons-lab-' +
+                                                                index +
+                                                                '-test-' +
+                                                                testIndex
+                                                            }
+                                                        >
+                                                            {testData.test.name}
+                                                        </h6>
+                                                    ))}
+                                                </td>
+                                                <td>
+                                                    {item.is_completed ? (
+                                                        <span className="badge text-bg-success">
+                                                            Completed
+                                                        </span>
+                                                    ) : (
+                                                        <span className="badge text-bg-danger">
+                                                            Pending
+                                                        </span>
+                                                    )}
+                                                </td>
+                                                <td className="text-center">
+                                                    <Button
+                                                        rounded={true}
+                                                        className="me-1 mb-1"
+                                                        title="View Results"
+                                                        onClick={() =>
+                                                            toggleResultsModal(item.test_data)
+                                                        }
+                                                    >
+                                                        <i>
+                                                            <IconChecklist />
+                                                        </i>
+                                                    </Button>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                    {radiology.length === 0 && (
                                         <tr>
-                                            <td colSpan={6} className="text-center">
+                                            <td
+                                                colSpan={5}
+                                                className="fs-6 text-danger text-center"
+                                            >
                                                 No record
                                             </td>
                                         </tr>
                                     )}
                                 </TableList>
+                                <TableCounter table={radiology} tableTitle="Radiology" />
                             </div>
                         </div>
                     </div>
@@ -96,6 +177,6 @@ const Radiology = ({showTab}: {showTab: boolean}) => {
             </div>
         </>
     );
-}
+};
 
 export default Radiology;

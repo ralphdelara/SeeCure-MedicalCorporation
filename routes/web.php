@@ -71,6 +71,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/vital-signs', [ConsultationController::class, 'addOrUpdateVitalSigns'])->name('consultation.details.add-or-update.vital-signs');
             Route::patch('/complete/{consultationId}', [ConsultationController::class, 'completeConsultation'])->name('consultation.completed');
             Route::post('/laboratory/add', [ConsultationController::class, 'addLaboratory'])->name('add.laboratory');
+            Route::post('/radiology/add', [ConsultationController::class, 'addRadiology'])->name('add.radiology');
         });
     });
 

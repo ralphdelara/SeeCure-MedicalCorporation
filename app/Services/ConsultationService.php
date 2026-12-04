@@ -189,18 +189,55 @@ class ConsultationService
             'prescriptions.lastModifiedBy',
             'prescriptions.lastModifiedBy.professions',
             'prescriptions.lastModifiedBy.specialties',
+            
+            // laboratory
+            'visit.laboratory.remarks',
+            'visit.laboratory.testData',
+            'visit.laboratory.testData.type',
             'visit.laboratory.testData.test',
+            'visit.laboratory.testData.fields' => function ($query) {
+                $query->orderBy('id');
+            },
             'visit.laboratory.testData.fields.field',
-            'visit.laboratory.testData.fields.createdBy' => function ($query) {
+            'visit.laboratory.performedBy' => function ($query) {
                 $query->select('id', 'first_name', 'middle_name', 'last_name');
             },
-            'visit.laboratory.testData.fields.createdBy.professions',
-            'visit.laboratory.testData.fields.createdBy.specialties',
-            'visit.laboratory.testData.fields.lastModifiedBy' => function ($query) {
+            'visit.laboratory.performedBy.professions',
+            'visit.laboratory.performedBy.specialties',
+            'visit.laboratory.createdBy' => function ($query) {
                 $query->select('id', 'first_name', 'middle_name', 'last_name');
             },
-            'visit.laboratory.testData.fields.lastModifiedBy.professions',
-            'visit.laboratory.testData.fields.lastModifiedBy.specialties',
+            'visit.laboratory.createdBy.professions',
+            'visit.laboratory.createdBy.specialties',
+            'visit.laboratory.lastModifiedBy' => function ($query) {
+                $query->select('id', 'first_name', 'middle_name', 'last_name');
+            },
+            'visit.laboratory.lastModifiedBy.professions',
+            'visit.laboratory.lastModifiedBy.specialties',
+            // radiology
+            'visit.radiology.testData',
+            'visit.radiology.testData.type',
+            'visit.radiology.testData.test',
+            'visit.radiology.testData.fields' => function ($query) {
+                $query->orderBy('id');
+            },
+            'visit.radiology.testData.fields.field',
+            'visit.radiology.performedBy' => function ($query) {
+                $query->select('id', 'first_name', 'middle_name', 'last_name');
+            },
+            'visit.radiology.performedBy.professions',
+            'visit.radiology.performedBy.specialties',
+            'visit.radiology.createdBy' => function ($query) {
+                $query->select('id', 'first_name', 'middle_name', 'last_name');
+            },
+            'visit.radiology.createdBy.professions',
+            'visit.radiology.createdBy.specialties',
+            'visit.radiology.lastModifiedBy' => function ($query) {
+                $query->select('id', 'first_name', 'middle_name', 'last_name');
+            },
+            'visit.radiology.lastModifiedBy.professions',
+            'visit.radiology.lastModifiedBy.specialties',
+
             'documents',
             'documents.type',
             'documents.files',
