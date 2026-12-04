@@ -8,6 +8,7 @@ use App\Casts\EncryptedDate;
 use App\Enums\DepartmentEnum;
 use App\Enums\PositionEnum;
 use App\Enums\ProfessionEnum;
+use App\Enums\SpecialtyEnum;
 use App\Traits\CorrectTimezone;
 use App\Traits\PersonDetails;
 use Carbon\CarbonImmutable;
@@ -178,7 +179,17 @@ class User extends Authenticatable implements CipherSweetEncrypted
     /** @use HasFactory<UserFactory> */
     use CorrectTimezone, HasFactory, HasUuids, Notifiable, PersonDetails, UsesCipherSweet;
 
-    protected $appends = ['physician_last_name', 'full_name', 'full_address', 'age_computed', 'is_bot', 'is_admin', 'is_physician', 'is_medtech'];
+    protected $appends = [
+        'physician_last_name',
+        'full_name',
+        'full_address',
+        'age_computed',
+        'is_bot',
+        'is_admin',
+        'is_physician',
+        'is_medtech',
+        'is_radiologist',
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -344,6 +355,19 @@ class User extends Authenticatable implements CipherSweetEncrypted
         }
 
         return $medTech || $medTechPosition;
+    }
+
+    public function getIsRadiologistAttribute(): bool
+    {
+        $radiologist = false;
+
+        foreach ($this->specialties as $specialty) {
+            if (SpecialtyEnum::tryFrom($specialty->id) === SpecialtyEnum::RADIOLOGIST) {
+                $radiologist = true;
+            }
+        }
+
+        return $radiologist;
     }
 
     /**

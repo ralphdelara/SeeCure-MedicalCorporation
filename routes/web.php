@@ -202,6 +202,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/billing/{billingId}', [PrintController::class, 'printBilling'])->name('print.billing');
         Route::get('/receipt/{receiptNo}', [PrintController::class, 'printReceipt'])->name('print.receipt');
         Route::get('/laboratory/{laboratoryId}', [PrintController::class, 'printLaboratory'])->name('print.laboratory');
+        Route::get('/radiology/{laboratoryId}', [PrintController::class, 'printRadiology'])->name('print.radiology');
         Route::get('/pharmacy/pick-list/{pharmacyId}', [PrintController::class, 'printPharmacyPickList'])->name('print.pharmacy-pick-list');
     });
 

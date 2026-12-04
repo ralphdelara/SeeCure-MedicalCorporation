@@ -2,7 +2,9 @@ import sideImage1 from '@/assets/images/backgrounds/side-image1.png';
 import sideImage2 from '@/assets/images/backgrounds/side-image2.png';
 import sideImage3 from '@/assets/images/backgrounds/side-image3.png';
 import logoText from '@/assets/images/logos/logo_text.png';
+import { login } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
+import { Link } from '@inertiajs/react';
 
 export default function AuthSplitLayout({ children }: AuthLayoutProps) {
     return (
@@ -10,12 +12,12 @@ export default function AuthSplitLayout({ children }: AuthLayoutProps) {
             <div id="main-wrapper" className="auth-customizer-none">
                 <div className="position-relative radial-gradient min-vh-100 w-100 overflow-hidden">
                     <div className="position-relative z-index-5">
-                        <a
-                            href="../main/index.html"
+                        <Link
+                            href={login().url}
                             className="logo-img d-block position-absolute top-0 z-3 w-100 px-4 py-9 text-nowrap"
                         >
                             <img src={logoText} className="dark-logo" alt="Logo-Dark" width="200" />
-                        </a>
+                        </Link>
                         <div className="row light-green-bg">
                             <div className="d-none d-lg-block col-lg-6 col-xl-6 my-15">
                                 <div className="mb-13 text-center">

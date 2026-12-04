@@ -49,6 +49,7 @@ class Radiology extends Model
     use CorrectTimezone, HasUuids;
 
     public $table = 'radiology';
+    protected $appends = ['date_requested'];
 
     protected function casts(): array
     {
@@ -97,5 +98,10 @@ class Radiology extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(Document::class);
+    }
+
+    public function getDateRequestedAttribute(): string
+    {
+        return $this->created_at?->format('M d, Y') ?? '';
     }
 }

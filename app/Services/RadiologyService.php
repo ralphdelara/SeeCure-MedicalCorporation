@@ -159,28 +159,26 @@ class RadiologyService
             ->pluck('id', 'radiology_test_id');
 
         $fields = RadiologyTestField::whereIn('radiology_test_id', $testIds)
-            ->orderBy('radiology_field_id')->get()->toArray();
+            ->orderBy('radiology_field_id')
+            ->orderBy('radiology_test_id')->get();
 
         $insertTestFields = [];
 
         $testFieldIds = [];
 
-        // Arrange to ascending order
-        usort($fields, fn($a, $b) => $a['radiology_field_id'] <=> $b['radiology_field_id']);
-
         foreach ($fields as $field) {
-            if (in_array($field['radiology_field_id'], $testFieldIds)) {
+            if (in_array($field->radiology_field_id, $testFieldIds)) {
                 continue;
             }
 
             $insertTestFields[] = [
                 'radiology_id'           => $radiology->id,
-                'radiology_test_data_id' => $testDataIds[$field['radiology_test_id']],
-                'radiology_field_id'     => $field['radiology_field_id'],
+                'radiology_test_data_id' => $testDataIds[$field->radiology_test_id],
+                'radiology_field_id'     => $field->radiology_field_id,
                 'created_by'              => Auth::id(),
                 'last_modified_by'        => Auth::id(),
             ];
-            $testFieldIds[] = $field['radiology_field_id'];
+            $testFieldIds[] = $field->radiology_field_id;
         }
 
         $auditData = [

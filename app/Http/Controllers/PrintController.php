@@ -15,6 +15,8 @@ use App\Models\LaboratoryTestData;
 use App\Models\LaboratoryTestFieldData;
 use App\Models\Payment;
 use App\Models\Pharmacy;
+use App\Models\Radiology;
+use App\Models\RadiologyTestFieldData;
 use App\Services\PrintService;
 use Auth;
 use Inertia\Inertia;
@@ -402,5 +404,80 @@ class PrintController extends Controller
         }
 
         return Inertia::render('print-templates/pick-list', compact('pickListDetails', 'pickListData'));
+    }
+
+    public function printRadiology(string $radiologyId): Response
+    {
+        $printData = [];
+
+        $radiology = Radiology::with(
+            'visit.patient',
+            'visit.patient.barangay',
+            'visit.patient.city',
+            'visit.patient.province',
+            'visit.patient.gender',
+            'visit.patient.civilStatus',
+            'performedBy.professions',
+            'performedBy.specialties',
+            'visit.consultation.doctor.professions',
+            'visit.consultation.doctor.specialties',
+        )->find($radiologyId);
+
+        $patient = $radiology?->visit->patient;
+
+        $printData = RadiologyTestFieldData::with('field', 'testData', 'testData.test')
+            ->where('radiology_test_field_data.radiology_id', $radiologyId)
+            ->get()
+            ->sortBy([
+                ['testData.test.id', 'asc'],
+                ['field.id', 'asc'],
+            ])
+            ->groupBy('testData.test.id')
+            ->flatMap(function ($items) {
+                $currentIndex = -1;
+
+                return $items->reduce(function ($carry, $item) use (&$currentIndex) {
+                    // Start a new section block whenever value is null
+                    if (is_null($item->value)) {
+                        $currentIndex++;
+                        $carry[$currentIndex] = [
+                            'name'   => $item->field->name,
+                            'fields' => [],
+                        ];
+                        return $carry;
+                    }
+
+                    // Fallback in case a test starts without a null-value label
+                    if ($currentIndex === -1) {
+                        $currentIndex = 0;
+                        $carry[$currentIndex] = [
+                            'name'   => 'General',
+                            'fields' => [],
+                        ];
+                    }
+
+                    // Append the field to the active section
+                    $carry[$currentIndex]['fields'][] = [
+                        'field_id'   => $item->field->id,
+                        'field_name' => $item->field->name,
+                        'value'      => $item->value,
+                    ];
+
+                    return $carry;
+                }, []);
+            })
+            ->values() // Ensures clean 0, 1, 2... outer indices
+            ->toArray();
+
+        $rightFullName = strtoupper($radiology->performedBy?->full_name ?? '');
+        $rightLicNo = $radiology->performedBy?->license_no ?? '';
+
+        return Inertia::render('print-templates/radiology', compact(
+            'printData',
+            'radiology',
+            'patient',
+            'rightFullName',
+            'rightLicNo',
+        ));
     }
 }

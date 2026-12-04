@@ -519,7 +519,7 @@ class ConsultationService
         );
 
         $lab = app(VisitService::class)->getPendingData($consultation->visit->laboratory?->toArray() ?? []);
-        $radio = app(VisitService::class)->getPendingData($consultation->radiology?->toArray() ?? []);
+        $radio = app(VisitService::class)->getPendingData($consultation->visit->radiology?->toArray() ?? []);
 
         // check if has pending laboratory or radiology before moving to Billing
         if (

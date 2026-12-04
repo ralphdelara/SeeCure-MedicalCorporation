@@ -1,3 +1,6 @@
+import { dashboard } from "@/routes"
+import { Link } from "@inertiajs/react"
+
 export default ({ ...props }) => {
     return (
         <div className="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
@@ -8,7 +11,7 @@ export default ({ ...props }) => {
                         <nav aria-label="breadcrumb">
                             <ol className="breadcrumb">
                                 <li className="breadcrumb-item">
-                                    <a className="text-muted text-decoration-none" href="../main/index.html">Home</a>
+                                    <Link className="text-muted text-decoration-none" href={dashboard().url}>Home</Link>
                                 </li>
                                 <li className="breadcrumb-item" aria-current="page">Notes</li>
                             </ol>

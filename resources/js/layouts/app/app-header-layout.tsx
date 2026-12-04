@@ -9,7 +9,7 @@ import {
 } from '@tabler/icons-react';
 import { Fragment, useEffect, useState } from 'react';
 import logoText from '@/assets/images/logos/logo_text.png';
-import { calendar, frontDesk, logout, notes, reminders, guidelines, privacyPolicy } from '@/routes';
+import { calendar, frontDesk, logout, notes, reminders, guidelines, privacyPolicy, dashboard } from '@/routes';
 import NotifyDoctor from '@/pages/notifications/notify-doctor';
 import personDefault from '@/assets/images/profile/person-default.png';
 import NotifyBilling from '@/pages/notifications/notify-billing';
@@ -106,9 +106,9 @@ export default function NavHeader({ toggleSidebar }: NavHeaderProps) {
                         </ul>
 
                         <div className="d-block d-lg-none py-4">
-                            <a href="../main/index.html" className="logo-img text-nowrap">
+                            <Link href={dashboard().url} className="logo-img text-nowrap">
                                 <img src={logoText} className="dark-logo" width="170" />
-                            </a>
+                            </Link>
                         </div>
                         <button
                             onClick={() => setShowTopNav(true)}

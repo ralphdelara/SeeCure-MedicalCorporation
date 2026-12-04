@@ -293,4 +293,101 @@ enum RadiologyFieldEnum: int
             self::MAPPING_IMPRESSIONS => 'text',
         };
     }
+
+    public function labels(): string
+    {
+        return match ($this) {
+            // ABDOMINAL & GENERAL ULTRASOUND
+            self::HBT_LABEL => RadiologyTestEnum::HBT->description(),
+            self::HBT_FINDINGS => RadiologyTestEnum::HBT->description(),
+            self::HBT_IMPRESSIONS => RadiologyTestEnum::HBT->description(),
+
+            self::PANCREAS_LABEL => RadiologyTestEnum::PANCREAS->description(),
+            self::PANCREAS_FINDINGS => RadiologyTestEnum::PANCREAS->description(),
+            self::PANCREAS_IMPRESSIONS => RadiologyTestEnum::PANCREAS->description(),
+
+            self::KUB_LABEL => RadiologyTestEnum::KUB->description(),
+            self::KUB_FINDINGS => RadiologyTestEnum::KUB->description(),
+            self::KUB_IMPRESSIONS => RadiologyTestEnum::KUB->description(),
+
+            self::PROSTATE_LABEL => RadiologyTestEnum::PROSTATE->description(),
+            self::PROSTATE_FINDINGS => RadiologyTestEnum::PROSTATE->description(),
+            self::PROSTATE_IMPRESSIONS => RadiologyTestEnum::PROSTATE->description(),
+
+            self::PREVOID_POSTVOID_LABEL => RadiologyTestEnum::PREVOID_POSTVOID->description(),
+            self::PREVOID_POSTVOID_FINDINGS => RadiologyTestEnum::PREVOID_POSTVOID->description(),
+            self::PREVOID_POSTVOID_IMPRESSIONS => RadiologyTestEnum::PREVOID_POSTVOID->description(),
+
+            self::UPPER_ABDOMEN_LABEL => RadiologyTestEnum::UPPER_ABDOMEN->description(),
+            self::UPPER_ABDOMEN_FINDINGS => RadiologyTestEnum::UPPER_ABDOMEN->description(),
+            self::UPPER_ABDOMEN_IMPRESSIONS => RadiologyTestEnum::UPPER_ABDOMEN->description(),
+
+            self::WHOLE_ABDOMEN_LABEL => RadiologyTestEnum::WHOLE_ABDOMEN->description(),
+            self::WHOLE_ABDOMEN_FINDINGS => RadiologyTestEnum::WHOLE_ABDOMEN->description(),
+            self::WHOLE_ABDOMEN_IMPRESSIONS => RadiologyTestEnum::WHOLE_ABDOMEN->description(),
+
+            self::ONE_ORGAN_LABEL => RadiologyTestEnum::ONE_ORGAN->description(),
+            self::ONE_ORGAN_FINDINGS => RadiologyTestEnum::ONE_ORGAN->description(),
+            self::ONE_ORGAN_IMPRESSIONS => RadiologyTestEnum::ONE_ORGAN->description(),
+
+            self::SOFT_TISSUE_LABEL => RadiologyTestEnum::SOFT_TISSUE->description(),
+            self::SOFT_TISSUE_FINDINGS => RadiologyTestEnum::SOFT_TISSUE->description(),
+            self::SOFT_TISSUE_IMPRESSIONS => RadiologyTestEnum::SOFT_TISSUE->description(),
+
+            // WOMEN'S HEALTH ULTRASOUND
+            self::AMNIOTIC_FLUID_LABEL => RadiologyTestEnum::AMNIOTIC_FLUID->description(),
+            self::AMNIOTIC_FLUID_FINDINGS => RadiologyTestEnum::AMNIOTIC_FLUID->description(),
+            self::AMNIOTIC_FLUID_IMPRESSIONS => RadiologyTestEnum::AMNIOTIC_FLUID->description(),
+
+            self::TRANSAB_PELVIC_SINGLE_LABEL => RadiologyTestEnum::TRANSAB_PELVIC_SINGLE->description(),
+            self::TRANSAB_PELVIC_SINGLE_FINDINGS => RadiologyTestEnum::TRANSAB_PELVIC_SINGLE->description(),
+            self::TRANSAB_PELVIC_SINGLE_IMPRESSIONS => RadiologyTestEnum::TRANSAB_PELVIC_SINGLE->description(),
+
+            self::TRANSAB_PELVIC_TWINS_LABEL => RadiologyTestEnum::TRANSAB_PELVIC_TWINS->description(),
+            self::TRANSAB_PELVIC_TWINS_FINDINGS => RadiologyTestEnum::TRANSAB_PELVIC_TWINS->description(),
+            self::TRANSAB_PELVIC_TWINS_IMPRESSIONS => RadiologyTestEnum::TRANSAB_PELVIC_TWINS->description(),
+
+            self::TRANSVAGINAL_UTZ_LABEL => RadiologyTestEnum::TRANSVAGINAL_UTZ->description(),
+            self::TRANSVAGINAL_UTZ_FINDINGS => RadiologyTestEnum::TRANSVAGINAL_UTZ->description(),
+            self::TRANSVAGINAL_UTZ_IMPRESSIONS => RadiologyTestEnum::TRANSVAGINAL_UTZ->description(),
+
+            self::TRANSRECTAL_UTZ_LABEL => RadiologyTestEnum::TRANSRECTAL_UTZ->description(),
+            self::TRANSRECTAL_UTZ_FINDINGS => RadiologyTestEnum::TRANSRECTAL_UTZ->description(),
+            self::TRANSRECTAL_UTZ_IMPRESSIONS => RadiologyTestEnum::TRANSRECTAL_UTZ->description(),
+
+            self::NON_PREGNANT_PELVIC_UTZ_LABEL => RadiologyTestEnum::NON_PREGNANT_PELVIC_UTZ->description(),
+            self::NON_PREGNANT_PELVIC_UTZ_FINDINGS => RadiologyTestEnum::NON_PREGNANT_PELVIC_UTZ->description(),
+            self::NON_PREGNANT_PELVIC_UTZ_IMPRESSIONS => RadiologyTestEnum::NON_PREGNANT_PELVIC_UTZ->description(),
+
+            // OTHER ULTRASOUND
+            self::BREAST_UTZ_LABEL => RadiologyTestEnum::BREAST_UTZ->description(),
+            self::BREAST_UTZ_LEFT_BREAST => RadiologyTestEnum::BREAST_UTZ->description(),
+            self::BREAST_UTZ_RIGHT_BREAST => RadiologyTestEnum::BREAST_UTZ->description(),
+            self::BREAST_UTZ_IMPRESSIONS => RadiologyTestEnum::BREAST_UTZ->description(),
+
+            self::CRANIAL_LABEL => RadiologyTestEnum::CRANIAL->description(),
+            self::CRANIAL_FINDINGS => RadiologyTestEnum::CRANIAL->description(),
+            self::CRANIAL_IMPRESSIONS => RadiologyTestEnum::CRANIAL->description(),
+
+            self::NECK_THYROID_OR_PAROTID_LABEL => RadiologyTestEnum::NECK_THYROID_OR_PAROTID->description(),
+            self::NECK_THYROID_OR_PAROTID_FINDINGS => RadiologyTestEnum::NECK_THYROID_OR_PAROTID->description(),
+            self::NECK_THYROID_OR_PAROTID_IMPRESSIONS => RadiologyTestEnum::NECK_THYROID_OR_PAROTID->description(),
+
+            self::SCROTAL_UTZ_LABEL => RadiologyTestEnum::SCROTAL_UTZ->description(),
+            self::SCROTAL_UTZ_FINDINGS => RadiologyTestEnum::SCROTAL_UTZ->description(),
+            self::SCROTAL_UTZ_IMPRESSIONS => RadiologyTestEnum::SCROTAL_UTZ->description(),
+
+            self::INGUINOSCROTAL_LABEL => RadiologyTestEnum::INGUINOSCROTAL->description(),
+            self::INGUINOSCROTAL_FINDINGS => RadiologyTestEnum::INGUINOSCROTAL->description(),
+            self::INGUINOSCROTAL_IMPRESSIONS => RadiologyTestEnum::INGUINOSCROTAL->description(),
+
+            self::CHEST_UTZ_LABEL => RadiologyTestEnum::CHEST_UTZ->description(),
+            self::CHEST_UTZ_FINDINGS => RadiologyTestEnum::CHEST_UTZ->description(),
+            self::CHEST_UTZ_IMPRESSIONS => RadiologyTestEnum::CHEST_UTZ->description(),
+
+            self::MAPPING_LABEL => RadiologyTestEnum::MAPPING->description(),
+            self::MAPPING_FINDINGS => RadiologyTestEnum::MAPPING->description(),
+            self::MAPPING_IMPRESSIONS => RadiologyTestEnum::MAPPING->description(),
+        };
+    }
 }

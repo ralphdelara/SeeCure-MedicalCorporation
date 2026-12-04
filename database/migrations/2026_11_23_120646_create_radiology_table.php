@@ -21,7 +21,7 @@ return new class extends Migration
             }
 
             $table->foreignUuid('performed_by')->nullable()->constrained('users', 'id')
-                ->after('consultation_id');
+                ->after('visit_id');
             $table->date('date_performed')->nullable()
                 ->after('performed_by');
 

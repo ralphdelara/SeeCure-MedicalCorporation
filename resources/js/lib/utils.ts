@@ -4,6 +4,7 @@ import {
     printPharmacyPickList,
     printPrescription,
     printReceipt,
+    printRadiology,
 } from '@/actions/App/Http/Controllers/PrintController';
 import { NormalRangeProps } from '@/pages/laboratory/details/details-test-fields';
 import { callOutPatient } from '@/routes/system';
@@ -244,6 +245,10 @@ export function printDocument(type: string, id: string) {
 
     if (type === 'pharmacy') {
         window.open(printPharmacyPickList(id).url);
+    }
+
+    if (type === 'radiology') {
+        window.open(printRadiology(id).url);
     }
 }
 

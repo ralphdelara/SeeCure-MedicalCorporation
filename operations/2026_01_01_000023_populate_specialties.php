@@ -25,30 +25,6 @@ return new class extends OneTimeOperation
      */
     public function process(): void
     {
-        Specialty::fillAndInsert([
-            ['name' => 'Anesthesiologist', 'suffix' => null],
-            ['name' => 'Cardiologist', 'suffix' => null],
-            ['name' => 'ENT Specialist', 'suffix' => ', ENT'],
-            ['name' => 'Endocrinologist', 'suffix' => null],
-            ['name' => 'Family Physician', 'suffix' => ', FM'],
-            ['name' => 'Gastroenterologist', 'suffix' => null],
-            ['name' => 'General Practitioner', 'suffix' => null],
-            ['name' => 'General Surgeon', 'suffix' => null],
-            ['name' => 'Gynecologist', 'suffix' => ', GYNE'],
-            ['name' => 'Hematologist', 'suffix' => null],
-            ['name' => 'Internist', 'suffix' => ', IM'],
-            ['name' => 'Nephrologist', 'suffix' => null],
-            ['name' => 'Obstetrician', 'suffix' => ', OB'],
-            ['name' => 'Ophthalmologist', 'suffix' => null],
-            ['name' => 'Orthopedic Surgeon', 'suffix' => null],
-            ['name' => 'Pathologist', 'suffix' => null],
-            ['name' => 'Pediatrician', 'suffix' => null],
-            ['name' => 'Plastic Surgeon', 'suffix' => null],
-            ['name' => 'Psychiatrist', 'suffix' => null],
-            ['name' => 'Pulmonologist', 'suffix' => null],
-            ['name' => 'Radiologist', 'suffix' => null],
-            ['name' => 'Rheumatologist', 'suffix' => null],
-            ['name' => 'Urologist', 'suffix' => null],
-        ]);
+        Specialty::fillAndInsert(SpecialtyEnum::toArray());
     }
 };

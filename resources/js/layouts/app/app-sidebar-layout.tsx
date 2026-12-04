@@ -451,9 +451,9 @@ export default function NavSidebar({ toggleSidebar }: NavSidebarProps) {
                     <div className="corner-ribbon">DEVELOPMENT</div>
                 }
                 <div className="brand-logo d-flex align-items-center justify-content-between">
-                    <a href="/main/index.html" className="logo-img overflow-hidden text-nowrap">
+                    <Link href={dashboard().url} className="logo-img overflow-hidden text-nowrap">
                         <img src={logoText} width="180" />
-                    </a>
+                    </Link>
                     <button
                         onClick={() => toggleSidebar()}
                         className="sidebartoggler text-decoration-none fs-5 d-block d-xl-none ms-auto"
