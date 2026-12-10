@@ -45,7 +45,7 @@ enum RadiologyTestEnum: int
             self::HBT_PLUS_PANCREAS => 'HBT + Pancreas',
             self::KUB => 'KUB',
             self::KUB_PLUS_PROSTATE => 'KUB + Prostate',
-            self::KUB_PLUS_PROSTATE_PREVOID_POSTVOID => 'KUB + Prostate (Prevoid/Postvoid)',
+            self::KUB_PLUS_PROSTATE_PREVOID_POSTVOID => 'KUB + Prostate + Prevoid/Postvoid',
             self::UPPER_ABDOMEN => 'Upper Abdomen',
             self::WHOLE_ABDOMEN => 'Whole Abdomen',
             self::WHOLE_ABDOMEN_PLUS_PREVOID_POSTVOID => 'Whole Abdomen + Prevoid/Postvoid',
